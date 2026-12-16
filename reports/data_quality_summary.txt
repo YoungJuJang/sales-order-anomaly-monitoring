@@ -1,0 +1,9 @@
+DATA QUALITY SUMMARY
+
+Database tables: 6
+Total checks: 53
+Passed checks: 53
+Failed checks: 0
+Total detected issues: 0
+
+Quality check completed.

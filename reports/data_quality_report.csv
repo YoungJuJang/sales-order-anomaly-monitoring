@@ -1,0 +1,54 @@
+﻿check_name,table_name,status,issue_count,details
+ROW_COUNT,customers,PASS,0,"Total records: 10,000"
+ROW_COUNT,order_items,PASS,0,"Total records: 134,781"
+ROW_COUNT,orders,PASS,0,"Total records: 100,000"
+ROW_COUNT,payments,PASS,0,"Total records: 100,000"
+ROW_COUNT,products,PASS,0,Total records: 300
+ROW_COUNT,refunds,PASS,0,"Total records: 3,042"
+NULL_CHECK_customer_id,customers,PASS,0,NULL values in customer_id: 0
+NULL_CHECK_customer_name,customers,PASS,0,NULL values in customer_name: 0
+NULL_CHECK_region,customers,PASS,0,NULL values in region: 0
+NULL_CHECK_signup_date,customers,PASS,0,NULL values in signup_date: 0
+NULL_CHECK_order_item_id,order_items,PASS,0,NULL values in order_item_id: 0
+NULL_CHECK_order_id,order_items,PASS,0,NULL values in order_id: 0
+NULL_CHECK_product_id,order_items,PASS,0,NULL values in product_id: 0
+NULL_CHECK_quantity,order_items,PASS,0,NULL values in quantity: 0
+NULL_CHECK_unit_price,order_items,PASS,0,NULL values in unit_price: 0
+NULL_CHECK_gross_amount,order_items,PASS,0,NULL values in gross_amount: 0
+NULL_CHECK_discount_amount,order_items,PASS,0,NULL values in discount_amount: 0
+NULL_CHECK_line_amount,order_items,PASS,0,NULL values in line_amount: 0
+NULL_CHECK_order_id,orders,PASS,0,NULL values in order_id: 0
+NULL_CHECK_customer_id,orders,PASS,0,NULL values in customer_id: 0
+NULL_CHECK_order_date,orders,PASS,0,NULL values in order_date: 0
+NULL_CHECK_order_status,orders,PASS,0,NULL values in order_status: 0
+NULL_CHECK_sales_channel,orders,PASS,0,NULL values in sales_channel: 0
+NULL_CHECK_gross_amount,orders,PASS,0,NULL values in gross_amount: 0
+NULL_CHECK_discount_amount,orders,PASS,0,NULL values in discount_amount: 0
+NULL_CHECK_order_amount,orders,PASS,0,NULL values in order_amount: 0
+NULL_CHECK_payment_id,payments,PASS,0,NULL values in payment_id: 0
+NULL_CHECK_order_id,payments,PASS,0,NULL values in order_id: 0
+NULL_CHECK_payment_date,payments,PASS,0,NULL values in payment_date: 0
+NULL_CHECK_payment_method,payments,PASS,0,NULL values in payment_method: 0
+NULL_CHECK_payment_status,payments,PASS,0,NULL values in payment_status: 0
+NULL_CHECK_paid_amount,payments,PASS,0,NULL values in paid_amount: 0
+NULL_CHECK_product_id,products,PASS,0,NULL values in product_id: 0
+NULL_CHECK_product_name,products,PASS,0,NULL values in product_name: 0
+NULL_CHECK_category,products,PASS,0,NULL values in category: 0
+NULL_CHECK_unit_price,products,PASS,0,NULL values in unit_price: 0
+NULL_CHECK_refund_id,refunds,PASS,0,NULL values in refund_id: 0
+NULL_CHECK_order_id,refunds,PASS,0,NULL values in order_id: 0
+NULL_CHECK_refund_date,refunds,PASS,0,NULL values in refund_date: 0
+NULL_CHECK_refund_amount,refunds,PASS,0,NULL values in refund_amount: 0
+NULL_CHECK_refund_reason,refunds,PASS,0,NULL values in refund_reason: 0
+PRIMARY_KEY_DUPLICATE_CHECK,customers,PASS,0,Duplicate key groups: 0
+PRIMARY_KEY_DUPLICATE_CHECK,order_items,PASS,0,Duplicate key groups: 0
+PRIMARY_KEY_DUPLICATE_CHECK,orders,PASS,0,Duplicate key groups: 0
+PRIMARY_KEY_DUPLICATE_CHECK,payments,PASS,0,Duplicate key groups: 0
+PRIMARY_KEY_DUPLICATE_CHECK,products,PASS,0,Duplicate key groups: 0
+PRIMARY_KEY_DUPLICATE_CHECK,refunds,PASS,0,Duplicate key groups: 0
+NEGATIVE_REFUND_AMOUNT,refunds,PASS,0,Negative refund amounts: 0
+INVALID_REFUND_REASON,refunds,PASS,0,Invalid refund reasons: 0
+REFUND_REASON_COMPLETENESS,refunds,PASS,0,Unclassified refunds: 0
+INVALID_DATE_order_date,orders,PASS,0,Invalid dates: 0
+INVALID_DATE_refund_date,refunds,PASS,0,Invalid dates: 0
+FOREIGN_KEY_INTEGRITY,DATABASE,PASS,0,Foreign key errors: 0
