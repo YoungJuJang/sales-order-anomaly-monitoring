@@ -66,7 +66,7 @@ PIPELINE_STEPS = [
     "script": "prepare_ai_input.py"
     },
     {
-        "name": "AI Report Generation",
+        "name": "Optional AI API Service Check",
         "script": "ai_service.py"
     },
     {

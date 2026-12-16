@@ -1,33 +1,30 @@
-
-# Environment variables
+# Secrets and local environment
 .env
 .env.*
 !.env.example
 
-# Python virtual environment
+# Python environments and cache
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 
-# IDE
+# IDE settings
 .vscode/
 
-# Database
+# Local database and generated data
 *.db
 *.sqlite
 *.sqlite3
-
-# Temporary files
-*.log
-.DS_Store
-Thumbs.db
-
-# Raw and processed data
 data/raw/
 data/processed/
 
-# Sensitive AI input and execution logs
+# Runtime outputs and logs
 reports/ai_input.json
 reports/ai_analysis_prompt.md
 reports/pipeline_log.txt
+reports/api_usage_log.csv
+
+# OS files
+.DS_Store
+Thumbs.db

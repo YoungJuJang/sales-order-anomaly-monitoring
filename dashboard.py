@@ -1,6 +1,8 @@
 
 import streamlit as st
 import pandas as pd
+import re
+import html
 import plotly.graph_objects as go
 from pathlib import Path
 
@@ -204,9 +206,15 @@ total_revenue = daily_filtered["net_revenue"].sum()
 total_orders = daily_filtered["total_orders"].sum()
 total_refund = refund_filtered["refund_amount"].sum()
 
-anomaly_count = int(
-    anomaly_filtered["is_anomaly"].astype(bool).sum()
+anomaly_flag = (
+    anomaly_filtered["is_anomaly"]
+    .astype(str)
+    .str.strip()
+    .str.lower()
+    .isin(["true", "1", "yes"])
 )
+
+anomaly_count = int(anomaly_flag.sum())
 
 
 # ==========================================
@@ -346,7 +354,12 @@ if not anomaly_filtered.empty:
 fig_revenue.update_layout(
     xaxis_title="날짜",
     yaxis_title="순매출(원)",
-    hovermode="x unified"
+    hovermode="x unified",
+    xaxis=dict(
+        tickformat="%Y-%m",
+        dtick="M1",
+        tickangle=0
+    )
 )
 
 st.plotly_chart(
@@ -375,7 +388,12 @@ fig_orders.add_trace(
 fig_orders.update_layout(
     xaxis_title="날짜",
     yaxis_title="주문 건수",
-    hovermode="x unified"
+    hovermode="x unified",
+    xaxis=dict(
+        tickformat="%Y-%m",
+        dtick="M1",
+        tickangle=0
+    )
 )
 
 st.plotly_chart(
@@ -508,7 +526,12 @@ with col1:
     fig_refund.update_layout(
         title="일별 환불 금액",
         xaxis_title="날짜",
-        yaxis_title="환불 금액(원)"
+        yaxis_title="환불 금액(원)",
+        xaxis=dict(
+            tickformat="%Y-%m",
+            dtick="M1",
+            tickangle=0
+        )
     )
 
     st.plotly_chart(
@@ -580,6 +603,31 @@ display_refund["refund_date"] = (
     display_refund["refund_date"].dt.strftime("%Y-%m-%d")
 )
 
+# 비교 이력이 부족한 초기 날짜의 결측값은 분석 실패가 아니라
+# 동일 요일 기준 데이터가 충분하지 않다는 의미다.
+refund_reference_columns = [
+    "baseline_refund_count",
+    "refund_count_change_pct",
+    "refund_count_robust_z",
+    "baseline_refund_amount",
+    "refund_amount_change_pct",
+    "refund_amount_robust_z"
+]
+refund_display_formats = {
+    "refund_count": lambda value: f"{value:,.0f}",
+    "baseline_refund_count": lambda value: f"{value:,.1f}",
+    "refund_count_change_pct": lambda value: f"{value:,.2f}%",
+    "refund_count_robust_z": lambda value: f"{value:,.2f}",
+    "refund_amount": lambda value: f"{value:,.0f}",
+    "baseline_refund_amount": lambda value: f"{value:,.0f}",
+    "refund_amount_change_pct": lambda value: f"{value:,.2f}%",
+    "refund_amount_robust_z": lambda value: f"{value:,.2f}"
+}
+for column, formatter in refund_display_formats.items():
+    display_refund[column] = display_refund[column].map(
+        lambda value: formatter(float(value)) if pd.notna(value) else "비교 기준 부족"
+    )
+
 display_refund = display_refund.rename(
     columns={
         "refund_date": "환불일",
@@ -614,7 +662,7 @@ st.subheader("분석 결과 다운로드")
 download_col1, download_col2, download_col3 = st.columns(3)
 
 # UTF-8 BOM 적용 함수
-def convert_csv_to_excel(dataframe):
+def convert_csv_to_bytes(dataframe):
 
     return dataframe.to_csv(
         index=False
@@ -625,7 +673,7 @@ with download_col1:
 
     st.download_button(
         label="일별 KPI 다운로드",
-        data=convert_csv_to_excel(daily_filtered),
+        data=convert_csv_to_bytes(daily_filtered),
         file_name="daily_kpi.csv",
         mime="text/csv"
     )
@@ -635,7 +683,7 @@ with download_col2:
 
     st.download_button(
         label="이상 탐지 결과 다운로드",
-        data=convert_csv_to_excel(anomaly_filtered),
+        data=convert_csv_to_bytes(anomaly_filtered),
         file_name="anomaly_report.csv",
         mime="text/csv"
     )
@@ -645,7 +693,7 @@ with download_col3:
 
     st.download_button(
         label="환불 분석 결과 다운로드",
-        data=convert_csv_to_excel(refund_filtered),
+        data=convert_csv_to_bytes(refund_filtered),
         file_name="refund_date_analysis.csv",
         mime="text/csv"
     )
@@ -653,7 +701,85 @@ with download_col3:
 
 
 # ==========================================
-# 15. 데이터 기준 안내
+# 15. LLM 분석 보고서
+# ==========================================
+
+st.divider()
+st.subheader("LLM 분석 보고서")
+
+llm_report_path = REPORT_DIR / "llm_daily_report.md"
+
+if llm_report_path.exists():
+    try:
+        llm_report_text = llm_report_path.read_text(encoding="utf-8-sig")
+        if llm_report_text.strip():
+            # Markdown 취소선 표기가 본문에 남아 있으면 서식 기호만 제거한다.
+            llm_report_text = re.sub(r"~~(.*?)~~", r"\\1", llm_report_text)
+            # 날짜 범위의 물결표가 서식으로 오인되지 않도록 자연어로 바꾼다.
+            llm_report_text = re.sub(
+                r"(20\\d{2}-\\d{2}-\\d{2})~(20\\d{2}-\\d{2}-\\d{2})",
+                r"\\1부터 \\2까지",
+                llm_report_text
+            )
+
+            try:
+                import markdown
+                report_html = markdown.markdown(
+                    llm_report_text,
+                    extensions=["tables", "fenced_code"]
+                )
+            except ImportError:
+                report_html = "<pre>" + html.escape(llm_report_text) + "</pre>"
+
+            html_document = f"""<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매출·주문 이상 징후 분석 보고서</title>
+<style>
+body {{ font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; color:#222; line-height:1.7; max-width:1000px; margin:40px auto; padding:0 28px; }}
+h1 {{ font-size:28px; margin:0 0 24px; padding-bottom:14px; border-bottom:2px solid #333; }}
+h2 {{ font-size:21px; margin:34px 0 12px; padding-top:8px; }}
+h3 {{ font-size:17px; margin:24px 0 10px; }}
+p,li {{ font-size:14px; }}
+table {{ border-collapse:collapse; width:100%; margin:14px 0 22px; font-size:12px; }}
+th,td {{ border:1px solid #d5d9df; padding:8px 10px; text-align:left; vertical-align:top; }}
+th {{ background:#f2f4f7; }}
+tr {{ page-break-inside:avoid; }}
+@media print {{ body {{ margin:12mm auto; padding:0; }} h2 {{ page-break-after:avoid; }} }}
+</style></head><body>{report_html}</body></html>"""
+
+            st.download_button(
+                label="경영진용 보고서 다운로드 (HTML)",
+                data=html_document.encode("utf-8"),
+                file_name="llm_daily_report.html",
+                mime="text/html"
+            )
+            with st.expander("LLM 분석 보고서 미리보기", expanded=False):
+                st.markdown(
+                    """<style>
+                    div[data-testid="stMarkdownContainer"] h2 {
+                      font-size:1.25rem; line-height:1.4;
+                      margin-top:1.7rem; margin-bottom:.55rem;
+                      padding-bottom:.25rem; border-bottom:1px solid #e5e7eb;
+                    }
+                    div[data-testid="stMarkdownContainer"] h3 {
+                      font-size:1.05rem; line-height:1.4;
+                      margin-top:1.25rem; margin-bottom:.45rem;
+                    }
+                    </style>""",
+                    unsafe_allow_html=True
+                )
+                # HTML 다운로드와 동일한 정리·변환 결과를 웹 미리보기에도 사용한다.
+                # 원본 Markdown을 다시 렌더링하면 ~~취소선~~ 문법이 재적용될 수 있다.
+                st.markdown(report_html, unsafe_allow_html=True)
+        else:
+            st.info("LLM 분석 보고서 파일은 있지만 내용이 비어 있어. reports/llm_daily_report.md 파일을 확인해 줘.")
+    except UnicodeDecodeError:
+        st.error("LLM 분석 보고서를 UTF-8 형식으로 읽지 못했어. 파일 인코딩을 확인해 줘.")
+else:
+    st.info("LLM 분석 보고서가 아직 없어. ChatGPT에서 생성한 llm_daily_report.md 파일을 reports 폴더에 저장하면 여기에서 미리보기와 다운로드를 사용할 수 있어.")
+
+
 # ==========================================
 
 st.divider()
