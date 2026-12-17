@@ -70,8 +70,12 @@ PIPELINE_STEPS = [
         "script": "ai_service.py"
     },
     {
-    "name": "Output Validation",
-    "script": "validate_outputs.py"
+        "name": "Output Validation",
+        "script": "validate_outputs.py"
+    },
+    {
+        "name": "Slack Notification",
+        "script": "notification.py"
     }
 ]
 

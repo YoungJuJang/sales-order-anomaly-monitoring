@@ -24,6 +24,7 @@ reports/ai_input.json
 reports/ai_analysis_prompt.md
 reports/pipeline_log.txt
 reports/api_usage_log.csv
+reports/slack_notification_history.json
 
 # OS files
 .DS_Store
